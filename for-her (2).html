@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>This is for you 🧡</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;1,400&family=Lora:ital,wght@0,400;1,400&display=swap');
+
+:root {
+  --cream:#fdf6ee; --warm:#fff9f2; --border:#e8d5c0;
+  --accent:#b5714a; --accent2:#c9956a; --dark:#3d2b1f;
+  --mid:#4a3020; --soft:#9c6b4e; --glow:rgba(201,149,106,0.28);
+}
+
+/* ── RESET & KILL BLUE FLASH ── */
+*, *::before, *::after {
+  margin:0; padding:0; box-sizing:border-box;
+  -webkit-tap-highlight-color: rgba(0,0,0,0) !important;
+  -webkit-tap-highlight-color: transparent !important;
+}
+html { scroll-behavior:smooth; }
+body {
+  background:var(--cream); font-family:'Lora',serif;
+  overflow-x:hidden; color:var(--mid);
+  -webkit-tap-highlight-color: transparent !important;
+}
+button, a, input, select, textarea, div {
+  -webkit-tap-highlight-color: transparent !important;
+  outline: none !important;
+}
+button { cursor:pointer; border:none; background:none; font-family:inherit; }
+button:focus, a:focus, div:focus { outline:none !important; box-shadow:none !important; }
+
+/* ── PETALS ── */
+.petals-bg { position:fixed; inset:0; pointer-events:none; z-index:0; overflow:hidden; }
+.petal { position:absolute; top:-40px; opacity:0; animation:fall linear infinite; user-select:none; }
+@keyframes fall {
+  0%   { transform:translateY(0) rotate(0deg) translateX(0); opacity:0; }
+  10%  { opacity:0.6; }
+  90%  { opacity:0.35; }
+  100% { transform:translateY(110vh) rotate(380deg) translateX(70px); opacity:0; }
+}
+
+/* ── MUSIC BAR ── */
+.music-bar {
+  position:fixed; bottom:22px; left:50%; transform:translateX(-50%);
+  z-index:100;
+  background:rgba(255,249,242,0.97);
+  backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px);
+  border:1.5px solid var(--border); border-radius:60px;
+  padding:11px 20px;
+  display:flex; align-items:center; gap:13px;
+  box-shadow:0 8px 32px rgba(181,113,74,0.18);
+  min-width:270px; max-width:90vw;
+  user-select:none;
+  -webkit-tap-highlight-color:transparent !important;
+}
+.music-btn {
+  width:40px; height:40px; border-radius:50%;
+  background:linear-gradient(135deg,var(--accent2),var(--accent));
+  display:flex; align-items:center; justify-content:center;
+  font-size:0.95rem; color:#fff; flex-shrink:0;
+  box-shadow:0 4px 14px var(--glow);
+  transition:transform 0.18s;
+  -webkit-tap-highlight-color:transparent !important;
+  touch-action:manipulation;
+}
+.music-btn:active { transform:scale(0.92); }
+.music-info { flex:1; overflow:hidden; }
+.music-title { font-family:'Playfair Display',serif; font-size:0.8rem; color:var(--dark); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.music-artist { font-style:italic; font-size:0.7rem; color:var(--soft); }
+.music-note { font-style:italic; font-size:0.65rem; color:var(--accent2); margin-top:1px; }
+.music-wave { display:flex; align-items:center; gap:3px; height:18px; }
+.wave-bar { width:3px; background:var(--accent); border-radius:3px; animation:wave 1s ease-in-out infinite; opacity:0.22; transition:opacity 0.3s; }
+.wave-bar.playing { opacity:1; }
+.wave-bar:nth-child(1){height:7px; animation-delay:0s;}
+.wave-bar:nth-child(2){height:15px; animation-delay:0.15s;}
+.wave-bar:nth-child(3){height:9px; animation-delay:0.3s;}
+.wave-bar:nth-child(4){height:13px; animation-delay:0.1s;}
+.wave-bar:nth-child(5){height:5px; animation-delay:0.25s;}
+@keyframes wave { 0%,100%{transform:scaleY(0.5);} 50%{transform:scaleY(1.3);} }
+
+/* ── SECTIONS ── */
+section {
+  position:relative; z-index:1;
+  display:flex; flex-direction:column;
+  align-items:center; justify-content:center;
+  min-height:100vh; padding:90px 20px 110px; gap:46px;
+}
+section:nth-child(even) { background:rgba(255,249,242,0.55); }
+
+/* ── HERO ── */
+.header { text-align:center; }
+.for-you { font-style:italic; font-size:0.86rem; color:var(--accent2); letter-spacing:0.22em; text-transform:uppercase; margin-bottom:16px; display:block; }
+h1 { font-family:'Playfair Display',serif; font-size:clamp(2.2rem,6vw,3.9rem); color:var(--dark); line-height:1.18; font-weight:500; }
+h1 em { font-style:italic; color:var(--accent); }
+.scroll-hint { display:flex; flex-direction:column; align-items:center; gap:5px; animation:bounce 2.2s ease-in-out infinite; color:var(--soft); font-style:italic; font-size:0.78rem; letter-spacing:0.1em; }
+.scroll-hint svg { width:18px; opacity:0.5; }
+@keyframes bounce { 0%,100%{transform:translateY(0);} 50%{transform:translateY(9px);} }
+
+/* ── SECTION LABEL ── */
+.section-label { font-style:italic; font-size:0.82rem; color:var(--accent2); letter-spacing:0.2em; text-transform:uppercase; text-align:center; margin-bottom:-20px; }
+
+/* ── AFFIRMATION ── */
+.aff-card {
+  background:var(--warm); border:1.5px solid var(--border); border-radius:28px;
+  padding:48px 40px; max-width:540px; width:100%; text-align:center;
+  box-shadow:0 8px 40px rgba(181,113,74,0.08); position:relative; overflow:hidden;
+}
+.aff-card::before { content:''; position:absolute; top:-60px; right:-60px; width:190px; height:190px; background:radial-gradient(circle,#f5dcc8 0%,transparent 70%); border-radius:50%; }
+.quote-icon { font-family:'Playfair Display',serif; font-size:3.2rem; color:#e0b89a; line-height:1; margin-bottom:4px; }
+#affirmation-text { font-family:'Playfair Display',serif; font-size:clamp(1.12rem,3vw,1.4rem); color:var(--dark); line-height:1.8; font-style:italic; min-height:95px; display:flex; align-items:center; justify-content:center; transition:opacity 0.45s; }
+.btn {
+  display:inline-block; margin-top:26px; padding:13px 32px;
+  background:linear-gradient(135deg,var(--accent2),var(--accent));
+  color:#fff; border-radius:50px; font-family:'Lora',serif; font-size:0.9rem;
+  letter-spacing:0.07em; box-shadow:0 4px 20px var(--glow);
+  transition:transform 0.2s, box-shadow 0.2s;
+  -webkit-tap-highlight-color:transparent !important;
+  touch-action:manipulation;
+}
+.btn:active { transform:scale(0.96); }
+
+/* ── TRUTHS ── */
+.truths { max-width:570px; width:100%; }
+.truth-list { display:flex; flex-direction:column; gap:13px; }
+.truth-item { background:var(--warm); border-left:3px solid #e0b89a; border-radius:0 18px 18px 0; padding:16px 22px; font-size:0.96rem; line-height:1.65; }
+.truth-item span { color:var(--accent); font-weight:bold; margin-right:8px; }
+
+/* ── HUG ── */
+.hug-section { text-align:center; display:flex; flex-direction:column; align-items:center; }
+.hug-label { font-style:italic; color:var(--soft); font-size:0.88rem; letter-spacing:0.1em; margin-bottom:28px; display:block; }
+
+/* The bear hug button — pure CSS bear */
+.hug-btn {
+  background:none; border:none; padding:0; cursor:pointer;
+  display:flex; flex-direction:column; align-items:center; gap:12px;
+  -webkit-tap-highlight-color:transparent !important;
+  touch-action:manipulation;
+  user-select:none;
+}
+.bear-wrap {
+  width:160px; height:180px; position:relative;
+  animation:bearFloat 3s ease-in-out infinite;
+  filter:drop-shadow(0 10px 20px rgba(201,149,106,0.3));
+}
+@keyframes bearFloat { 0%,100%{transform:translateY(0) rotate(-1deg);} 50%{transform:translateY(-10px) rotate(1deg);} }
+.hug-btn:active .bear-wrap { animation:bearSquish 0.4s ease; }
+@keyframes bearSquish { 0%{transform:scale(1);} 30%{transform:scale(1.15,0.88);} 60%{transform:scale(0.92,1.08);} 100%{transform:scale(1);} }
+
+/* Bear SVG */
+.bear-svg { width:160px; height:180px; }
+
+/* floating hearts on tap */
+.fly-heart { position:fixed; pointer-events:none; animation:flyUp 1.4s ease forwards; z-index:999; font-size:1.4rem; }
+@keyframes flyUp { 0%{opacity:1; transform:translateY(0) scale(1);} 100%{opacity:0; transform:translateY(-190px) scale(0.3) rotate(15deg);} }
+
+.hug-count-wrap { margin-top:24px; }
+.hug-count-label { font-style:italic; color:var(--soft); font-size:0.86rem; }
+#hug-count { font-family:'Playfair Display',serif; font-size:2.3rem; color:var(--accent); display:block; margin-top:5px; transition:transform 0.15s; }
+#hug-count.pop { transform:scale(1.4); }
+.hug-message { margin-top:18px; font-family:'Playfair Display',serif; font-style:italic; font-size:1.02rem; color:var(--dark); min-height:32px; transition:opacity 0.4s; max-width:360px; line-height:1.65; }
+
+/* ── FEEL CARDS ── */
+.feel-section { width:100%; max-width:820px; }
+.feel-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); gap:18px; }
+.feel-card {
+  background:var(--warm); border:1.5px solid var(--border); border-radius:22px;
+  padding:28px 20px; text-align:center;
+  box-shadow:0 4px 22px rgba(181,113,74,0.07);
+  transition:transform 0.25s, box-shadow 0.25s;
+  position:relative; overflow:hidden;
+}
+.feel-card:hover { transform:translateY(-5px); box-shadow:0 12px 36px rgba(181,113,74,0.14); }
+.feel-card::after { content:''; position:absolute; bottom:-28px; right:-28px; width:80px; height:80px; border-radius:50%; background:radial-gradient(circle,#f5dcc8 0%,transparent 70%); }
+.fc-emoji { font-size:2rem; margin-bottom:10px; }
+.fc-when { font-style:italic; font-size:0.72rem; color:var(--accent2); letter-spacing:0.14em; text-transform:uppercase; margin-bottom:9px; display:block; }
+.fc-title { font-family:'Playfair Display',serif; font-size:0.94rem; color:var(--dark); line-height:1.5; font-style:italic; margin-bottom:10px; }
+.fc-body { font-size:0.85rem; color:var(--soft); line-height:1.65; }
+.fc-tag { display:inline-block; margin-top:14px; padding:4px 13px; background:rgba(201,149,106,0.12); border-radius:30px; font-size:0.72rem; color:var(--accent); letter-spacing:0.05em; }
+
+/* ── LETTER ── */
+.letter-paper {
+  background:var(--warm); border:1.5px solid var(--border); border-radius:4px;
+  padding:50px 42px; max-width:570px; width:100%;
+  box-shadow:0 8px 40px rgba(181,113,74,0.08);
+  position:relative; text-align:left;
+}
+.letter-paper::before { content:''; position:absolute; top:0; left:0; right:0; height:4px; background:linear-gradient(90deg,var(--accent2),var(--accent),var(--accent2)); border-radius:4px 4px 0 0; }
+.letter-paper p { font-size:1rem; line-height:1.95; color:var(--mid); margin-bottom:16px; }
+.sign { font-family:'Playfair Display',serif; font-style:italic; font-size:1.12rem; color:var(--accent); margin-top:26px; display:block; }
+
+/* ── CLOSING ── */
+.closing { text-align:center; padding-bottom:110px !important; }
+.closing p { font-family:'Playfair Display',serif; font-style:italic; font-size:clamp(1rem,2.5vw,1.2rem); color:#7a5038; line-height:1.9; max-width:420px; }
+.heart { font-size:1.8rem; display:inline-block; animation:heartbeat 1.6s ease-in-out infinite; }
+@keyframes heartbeat { 0%,100%{transform:scale(1);} 14%{transform:scale(1.2);} 28%{transform:scale(1);} 42%{transform:scale(1.12);} }
+
+/* ── REVEAL ── */
+.reveal { opacity:0; transform:translateY(32px); transition:opacity 0.8s ease, transform 0.8s ease; }
+.reveal.visible { opacity:1; transform:translateY(0); }
+@keyframes fadeUp { from{opacity:0;transform:translateY(28px);} to{opacity:1;transform:translateY(0);} }
+
+/* ── HEADPHONE POPUP OVERLAY ── */
+#hp-overlay {
+  position:fixed; inset:0; z-index:9999;
+  background:rgba(61,43,31,0.45);
+  backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px);
+  display:flex; align-items:center; justify-content:center;
+  padding:24px;
+  animation:overlayIn 0.6s ease both;
+}
+@keyframes overlayIn { from{opacity:0;} to{opacity:1;} }
+
+#hp-popup {
+  background:var(--warm);
+  border:1.5px solid var(--border);
+  border-radius:32px;
+  padding:48px 40px 40px;
+  max-width:400px; width:100%;
+  text-align:center;
+  box-shadow:0 24px 80px rgba(181,113,74,0.28), 0 0 0 1px rgba(255,255,255,0.6) inset;
+  position:relative;
+  animation:popupIn 0.55s cubic-bezier(0.34,1.56,0.64,1) both 0.15s;
+}
+@keyframes popupIn { from{opacity:0;transform:scale(0.82) translateY(24px);} to{opacity:1;transform:scale(1) translateY(0);} }
+
+#hp-popup::before {
+  content:'';
+  position:absolute; top:-1px; left:10%; right:10%; height:3px;
+  background:linear-gradient(90deg,transparent,var(--accent2),var(--accent),var(--accent2),transparent);
+  border-radius:0 0 3px 3px;
+}
+
+.hp-icon {
+  font-size:3.4rem;
+  display:block;
+  margin-bottom:18px;
+  animation:iconBob 2s ease-in-out infinite;
+  filter:drop-shadow(0 4px 12px rgba(181,113,74,0.3));
+}
+@keyframes iconBob { 0%,100%{transform:translateY(0) rotate(-4deg);} 50%{transform:translateY(-8px) rotate(4deg);} }
+
+.hp-title {
+  font-family:'Playfair Display',serif;
+  font-size:1.45rem; font-style:italic;
+  color:var(--dark);
+  line-height:1.35;
+  margin-bottom:12px;
+}
+
+.hp-sub {
+  font-size:0.88rem; color:var(--soft);
+  line-height:1.7;
+  margin-bottom:28px;
+  font-style:italic;
+}
+
+.hp-btn {
+  display:inline-block;
+  padding:14px 36px;
+  background:linear-gradient(135deg,var(--accent2),var(--accent));
+  color:#fff; border-radius:50px;
+  font-family:'Lora',serif; font-size:0.92rem;
+  letter-spacing:0.07em;
+  box-shadow:0 6px 24px var(--glow);
+  transition:transform 0.2s, box-shadow 0.2s;
+  border:none; cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+  touch-action:manipulation;
+}
+.hp-btn:active { transform:scale(0.95); }
+
+.hp-skip {
+  display:block; margin-top:16px;
+  font-size:0.75rem; color:var(--soft);
+  font-style:italic; cursor:pointer;
+  opacity:0.6; transition:opacity 0.2s;
+  background:none; border:none;
+  font-family:'Lora',serif;
+  -webkit-tap-highlight-color:transparent;
+}
+.hp-skip:hover { opacity:1; }
+
+/* small petal accents inside popup */
+.hp-petals { position:absolute; inset:0; pointer-events:none; border-radius:32px; overflow:hidden; }
+.hp-petal { position:absolute; font-size:1.1rem; opacity:0.18; }
+</style>
+</head>
+<body>
+
+<!-- ── HEADPHONE POPUP ── -->
+<div id="hp-overlay">
+  <div id="hp-popup">
+    <div class="hp-petals">
+      <span class="hp-petal" style="top:12%;left:8%">🌸</span>
+      <span class="hp-petal" style="top:18%;right:10%">✦</span>
+      <span class="hp-petal" style="bottom:22%;left:12%">🌼</span>
+      <span class="hp-petal" style="bottom:14%;right:8%">🌸</span>
+    </div>
+    <span class="hp-icon">🎧</span>
+    <div class="hp-title">Put your headphones on,<br>love.</div>
+    <div class="hp-sub">This was made with music in mind.<br>Play the song and let it carry you through.</div>
+    <button class="hp-btn" onclick="dismissPopup(true)">I'm ready &nbsp;▶&nbsp; play the song</button>
+    <button class="hp-skip" onclick="dismissPopup(false)">continue without music</button>
+  </div>
+</div>
+
+<div class="petals-bg" id="petals"></div>
+
+<!-- ── MUSIC BAR ── -->
+<div class="music-bar" id="music-bar">
+  <button class="music-btn" id="music-btn" onclick="toggleMusic()">▶</button>
+  <div class="music-info">
+    <div class="music-title">Perfect</div>
+    <div class="music-artist">Ed Sheeran</div>
+    <div class="music-note">tap ▶ to play 🎵</div>
+  </div>
+  <div class="music-wave">
+    <div class="wave-bar"></div><div class="wave-bar"></div>
+    <div class="wave-bar"></div><div class="wave-bar"></div>
+    <div class="wave-bar"></div>
+  </div>
+</div>
+
+<!-- YouTube player — hidden, loads only when user taps play -->
+<audio id="audio-player" loop preload="auto">
+  <source src="music.mp3" type="audio/mpeg">
+</audio>
+
+<!-- ══════════ HERO ══════════ -->
+<section>
+  <div class="header" style="animation:fadeUp 1.2s ease both;">
+    <span class="for-you">a little something, just for you</span>
+    <h1>I will choose you in every<br><em>lifetime</em>, my love.<br>You are my greatest gift.</h1>
+  </div>
+  <div class="scroll-hint" style="animation:fadeUp 1.2s 0.5s ease both;opacity:0;animation-fill-mode:forwards;">
+    <span>keep scrolling</span>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M12 5v14M5 12l7 7 7-7"/>
+    </svg>
+  </div>
+</section>
+
+<!-- ══════════ AFFIRMATIONS ══════════ -->
+<section>
+  <div class="section-label reveal">gentle reminders</div>
+  <div class="aff-card reveal">
+    <div class="quote-icon">"</div>
+    <div id="affirmation-text">You are doing better than you think you are.</div>
+    <button class="btn" onclick="nextAffirmation()">Another gentle reminder ✦</button>
+  </div>
+</section>
+
+<!-- ══════════ TRUTHS ══════════ -->
+<section>
+  <div class="section-label reveal">things that are true about you, always</div>
+  <div class="truths reveal">
+    <div class="truth-list" id="truths-list"></div>
+  </div>
+</section>
+
+<!-- ══════════ HUG ══════════ -->
+<section>
+  <div class="hug-section">
+    <span class="hug-label reveal">tap whenever you need to feel me close</span>
+
+    <button class="hug-btn reveal" id="hug-btn" onclick="sendHug(event)" ontouchend="sendHug(event)">
+      <div class="bear-wrap">
+        <!-- Cute bear SVG — drawn with CSS shapes -->
+        <svg class="bear-svg" viewBox="0 0 160 180" xmlns="http://www.w3.org/2000/svg">
+          <!-- Shadow -->
+          <ellipse cx="80" cy="172" rx="38" ry="7" fill="rgba(181,113,74,0.15)"/>
+
+          <!-- Body -->
+          <ellipse cx="80" cy="118" rx="42" ry="46" fill="#e8b87a"/>
+          <!-- Tummy -->
+          <ellipse cx="80" cy="122" rx="24" ry="26" fill="#f5d4a0"/>
+
+          <!-- Left arm reaching out with heart -->
+          <g id="arm-left">
+            <ellipse cx="30" cy="108" rx="14" ry="9" fill="#e8b87a" transform="rotate(-35,30,108)"/>
+            <ellipse cx="18" cy="118" rx="11" ry="8" fill="#e8b87a" transform="rotate(-10,18,118)"/>
+            <!-- paw -->
+            <circle cx="11" cy="125" r="8" fill="#d4975a"/>
+            <circle cx="5"  cy="121" r="4" fill="#d4975a"/>
+            <circle cx="10" cy="116" r="4" fill="#d4975a"/>
+            <circle cx="16" cy="116" r="4" fill="#d4975a"/>
+          </g>
+          <!-- Right arm reaching out -->
+          <g id="arm-right">
+            <ellipse cx="130" cy="108" rx="14" ry="9" fill="#e8b87a" transform="rotate(35,130,108)"/>
+            <ellipse cx="142" cy="118" rx="11" ry="8" fill="#e8b87a" transform="rotate(10,142,118)"/>
+            <!-- paw -->
+            <circle cx="149" cy="125" r="8" fill="#d4975a"/>
+            <circle cx="155" cy="121" r="4" fill="#d4975a"/>
+            <circle cx="150" cy="116" r="4" fill="#d4975a"/>
+            <circle cx="144" cy="116" r="4" fill="#d4975a"/>
+          </g>
+
+          <!-- Legs -->
+          <ellipse cx="60" cy="158" rx="16" ry="12" fill="#d4975a"/>
+          <ellipse cx="100" cy="158" rx="16" ry="12" fill="#d4975a"/>
+          <!-- Feet toes -->
+          <circle cx="50" cy="164" r="5" fill="#c07a3a"/>
+          <circle cx="59" cy="167" r="5" fill="#c07a3a"/>
+          <circle cx="69" cy="165" r="5" fill="#c07a3a"/>
+          <circle cx="91" cy="165" r="5" fill="#c07a3a"/>
+          <circle cx="101" cy="167" r="5" fill="#c07a3a"/>
+          <circle cx="110" cy="164" r="5" fill="#c07a3a"/>
+
+          <!-- Head -->
+          <circle cx="80" cy="66" r="38" fill="#e8b87a"/>
+          <!-- Ears -->
+          <circle cx="50" cy="34" r="16" fill="#e8b87a"/>
+          <circle cx="110" cy="34" r="16" fill="#e8b87a"/>
+          <circle cx="50" cy="34" r="9"  fill="#d4975a"/>
+          <circle cx="110" cy="34" r="9"  fill="#d4975a"/>
+
+          <!-- Face -->
+          <!-- Eyes -->
+          <circle cx="66" cy="62" r="6" fill="#3d2b1f"/>
+          <circle cx="94" cy="62" r="6" fill="#3d2b1f"/>
+          <circle cx="68" cy="60" r="2" fill="white"/>
+          <circle cx="96" cy="60" r="2" fill="white"/>
+          <!-- Nose -->
+          <ellipse cx="80" cy="73" rx="7" ry="5" fill="#c07a3a"/>
+          <!-- Smile -->
+          <path d="M70 82 Q80 92 90 82" stroke="#c07a3a" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+          <!-- Blush -->
+          <ellipse cx="57" cy="76" rx="9" ry="6" fill="rgba(220,120,100,0.25)"/>
+          <ellipse cx="103" cy="76" rx="9" ry="6" fill="rgba(220,120,100,0.25)"/>
+
+          <!-- Floating hearts above bear (animated) -->
+          <text font-size="14" text-anchor="middle">
+            <animate attributeName="y" from="38" to="10" dur="2s" repeatCount="indefinite"/>
+            <animate attributeName="opacity" from="1" to="0" dur="2s" repeatCount="indefinite"/>
+            <textPath>🧡</textPath>
+          </text>
+          <animateMotion/>
+
+          <!-- Heart 1 -->
+          <text x="60" y="38" font-size="13" opacity="0">🧡
+            <animate attributeName="y" values="38;10" dur="2.2s" repeatCount="indefinite"/>
+            <animate attributeName="opacity" values="0;1;0" dur="2.2s" repeatCount="indefinite"/>
+          </text>
+          <!-- Heart 2 -->
+          <text x="80" y="28" font-size="11" opacity="0">💛
+            <animate attributeName="y" values="28;2" dur="1.8s" begin="0.5s" repeatCount="indefinite"/>
+            <animate attributeName="opacity" values="0;1;0" dur="1.8s" begin="0.5s" repeatCount="indefinite"/>
+          </text>
+          <!-- Heart 3 -->
+          <text x="98" y="35" font-size="10" opacity="0">🤍
+            <animate attributeName="y" values="35;8" dur="2.5s" begin="1s" repeatCount="indefinite"/>
+            <animate attributeName="opacity" values="0;1;0" dur="2.5s" begin="1s" repeatCount="indefinite"/>
+          </text>
+        </svg>
+      </div>
+      <span style="font-family:'Lora',serif;font-style:italic;color:var(--soft);font-size:0.82rem;letter-spacing:0.1em;">tap for a hug 🤗</span>
+    </button>
+
+    <div class="hug-count-wrap reveal">
+      <span class="hug-count-label">hugs sent to you so far</span>
+      <span id="hug-count">0</span>
+    </div>
+    <div class="hug-message reveal" id="hug-message"></div>
+  </div>
+</section>
+
+<!-- ══════════ FEEL CARDS ══════════ -->
+<section>
+  <div class="section-label reveal">keep this card when you feel…</div>
+  <div class="feel-section reveal">
+    <div class="feel-grid" id="feel-grid"></div>
+  </div>
+</section>
+
+<!-- ══════════ LETTER ══════════ -->
+<section>
+  <div class="section-label reveal">a letter, just for you</div>
+  <div class="letter-paper reveal">
+    <p>My love,</p>
+    <p>I know things are incredibly heavy right now, and the hardest part is that we can't just magically fix it. Right now, we don't have any other option but to just walk through this. We have to be patient, baby. I promise you, everything is going to be fine.</p>
+    
+    <p>Come on, girl. You are so strong. I know you are exhausted. I know you feel like you just can't take another step or do this anymore. But baby, trust me—you have survived so many tough days completely on your own in the past. This is just one of them. The only difference is that this time, you don't have to face it alone.</p>
+    
+    <p>Just hold on a little longer. We are going to get through this together.</p>
+    
+    <p>You don't have to earn my love, and you don't have to fix everything today. Just rest. Breathe. Let me take care of the girl who takes care of everyone else. You might not see it, but you are absolutely perfect to me.</p>
+    <span class="sign">With all of my heart — always 🧡</span>
+  </div>
+</section>
+
+<!-- ══════════ CLOSING ══════════ -->
+<section class="closing">
+  <div class="reveal">
+<p>It breaks my heart that I can't just take your pain away.<br>
+    I just want to make things feel a little lighter for you.<br>
+    You are my entire world.<br><br>
+    <span class="heart">🧡</span></p>
+  </div>
+</section>
+
+<script>
+/* ── PETALS ── */
+const petalChars=['🌸','🌼','✿','❀','🌺','✦','·','˚'];
+const bgEl=document.getElementById('petals');
+for(let i=0;i<24;i++){
+  const p=document.createElement('div');
+  p.className='petal';
+  p.textContent=petalChars[i%petalChars.length];
+  p.style.left=`${Math.random()*100}%`;
+  p.style.fontSize=`${0.7+Math.random()*1.1}rem`;
+  p.style.animationDuration=`${7+Math.random()*12}s`;
+  p.style.animationDelay=`${Math.random()*14}s`;
+  bgEl.appendChild(p);
+}
+
+/* ── SCROLL REVEAL ── */
+const obs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('visible');});
+},{threshold:0.12});
+document.querySelectorAll('.reveal').forEach(el=>obs.observe(el));
+
+/* ── AFFIRMATIONS ── */
+const affirmations=[
+"You are doing better than you think you are.",
+  "Your feelings are real, and they are so valid. Every single one.",
+  "You are not a burden. You are a gift to the people who love you.",
+  "You deserve the same kindness you give to everyone around you.",
+  "You are loved in ways that words can barely hold.",
+  "You do not have to earn love. You already deserve it, just as you are.",
+  "Taking a step back to protect your own peace doesn't make you selfish; it makes you human.",
+  "You aren't overreacting. You just have a heart that feels things deeply, and that is a beautiful thing.",
+  "Your anxiety is lying to you. It only shows you the shadows, but I see all your light.",
+  "You spend so much of your energy caring for everyone else. It is okay to finally let someone take care of you, Iqra.",
+  "The cruel voice in your head isn't telling the truth about who you are.",
+  "I wish you could see yourself through my eyes, just for a second, so you could see how truly irreplaceable you are."
+];
+let affIdx=0;
+function nextAffirmation(){
+  const el=document.getElementById('affirmation-text');
+  el.style.opacity=0;
+  setTimeout(()=>{
+    affIdx=(affIdx+1)%affirmations.length;
+    el.textContent=affirmations[affIdx];
+    el.style.opacity=1;
+  },450);
+}
+
+/* ── TRUTHS ── */
+const truths=[
+  "You are my absolute safest place, and my greatest comfort whenever the world gets too loud.",
+  "You do so many little things to make the people you love feel special. You make the world softer just by being in it.",
+  "You have the purest, kindest heart. Even when you are hurting, you speak with love and do care about the feelings.",
+  "I know you try so hard to hide your tears and go numb when it gets heavy, but you never have to be strong or hide your emotions from me.",
+  "You fight so incredibly hard just for us to have a little time together. You are my favorite part of every single day, and the girl I will always choose.",
+  "You give so much of yourself and ask for so little. You might not see it when things get hard, but to me, you are absolutely perfect.",
+];
+const tlist=document.getElementById('truths-list');
+truths.forEach(t=>{
+  const d=document.createElement('div');
+  d.className='truth-item';
+  d.innerHTML=`<span>✦</span>${t}`;
+  tlist.appendChild(d);
+});
+
+/* ── HUG ── */
+let hugCount=0;
+const hugMessages=[
+  "There. Right there. You are wrapped in warmth right now. 🤗",
+  "This one's extra tight. You deserve every bit of it.",
+  "Squeeze. I've got you. You are completely safe.",
+  "That hug has been waiting here for you all day.",
+  "You are so loved. Can you feel it? 🧡",
+  "I am right here. I am not going anywhere.",
+  "Deep breath. In and out. I am hugging you through the screen.",
+  "You are not alone. Not even for one second.",
+  "This hug has your name on it. It always did.",
+  "Calm down. I've got you. Always."
+];
+let hugMsgIdx=0;
+let lastHugTime=0;
+
+function sendHug(e){
+  e.preventDefault();
+  const now=Date.now();
+  if(now-lastHugTime<400) return; // debounce
+  lastHugTime=now;
+
+  hugCount++;
+  const countEl=document.getElementById('hug-count');
+  countEl.textContent=hugCount;
+  countEl.classList.add('pop');
+  setTimeout(()=>countEl.classList.remove('pop'),220);
+
+  const msg=document.getElementById('hug-message');
+  msg.style.opacity=0;
+  setTimeout(()=>{
+    msg.textContent=hugMessages[hugMsgIdx%hugMessages.length];
+    hugMsgIdx++;
+    msg.style.opacity=1;
+  },300);
+
+  // get tap position
+  let cx, cy;
+  if(e.changedTouches && e.changedTouches.length){
+    cx=e.changedTouches[0].clientX;
+    cy=e.changedTouches[0].clientY;
+  } else {
+    cx=e.clientX||window.innerWidth/2;
+    cy=e.clientY||window.innerHeight/2;
+  }
+
+  const hearts=['🧡','💛','🌸','💕','✨','🤍','💗','🫶'];
+  for(let i=0;i<9;i++){
+    setTimeout(()=>{
+      const h=document.createElement('div');
+      h.className='fly-heart';
+      h.textContent=hearts[Math.floor(Math.random()*hearts.length)];
+      h.style.left=`${cx-16+(Math.random()*80-40)}px`;
+      h.style.top=`${cy-10}px`;
+      h.style.animationDelay=`${Math.random()*0.2}s`;
+      document.body.appendChild(h);
+      setTimeout(()=>h.remove(),1600);
+    },i*60);
+  }
+}
+
+/* ── FEEL CARDS ── */
+const feelCards=[
+ {
+    emoji:'😞', 
+    when:'you feel worthless', 
+    title:'You are irreplaceable.', 
+    body:'I see how hard you work every single day, even when no one else says thank you or notices the little things you do. You are my whole world. No one else in the world can be you. Your laugh, your heart, your way of seeing things — that is yours alone, and it matters deeply.', 
+    tag:'for the hard moments'
+  },
+  {
+    emoji:'😔', 
+    when:'you are blaming yourself', 
+    title:'Not everything is your fault.', 
+    body:'You spend all your energy making sure everyone else is okay. Asking for a little time for yourself, or fighting for us to have a day together, is never selfish. It is necessary.', 
+    tag:'for self-blame'
+  },
+  {
+    emoji:'😰', 
+    when:'you feel overwhelmed', 
+    title:'One breath. One moment.', 
+    body:'I know you feel like you are working non-stop and running on empty. You don\'t have to fix everything today. Just close your eyes and let me be your peace.', 
+    tag:'for overwhelm'
+  },
+  {
+    emoji:'🌧️', 
+    when:'you feel like crying', 
+    title:'Let the tears come.', 
+    body:'You never have to pretend to be strong here. You don\'t have to wipe your tears away before I see them. Let them fall, Iqra. I will hold you through every single one.', 
+    tag:'for sad days'
+  },
+  {
+    emoji:'😶', 
+    when:'you feel numb', 
+    title:'It is okay to feel nothing.', 
+    body:'I know you shut down when the pain gets too heavy. You don\'t have to force a smile or pretend to feel okay. I am sitting right here beside you until the warmth comes back.', 
+    tag:'for numb days'
+  },
+  {
+    emoji:'💭', 
+    when:'your thoughts are too loud', 
+    title:'Your thoughts are not facts.', 
+    body:'You have a pure, kind heart that feels things deeply. That isn\'t an overreaction; it is empathy. Don\'t let the loud voices in your head make you feel bad for caring so much.', 
+    tag:'for anxious nights'
+  },
+  {
+    emoji:'🫂', 
+    when:'you feel alone', 
+    title:'Someone is thinking of you right now.', 
+    body:'I know how hard it is when your parents won\'t let you out and we can\'t be together. But distance doesn\'t change a thing. My heart is sitting right next to yours, always.', 
+    tag:'for lonely moments'
+  },
+  {
+    emoji:'⚡', 
+    when:'you feel like giving up', 
+    title:'You have survived every hard day so far.', 
+    body:'You fight so hard every single day just to find a little bit of happiness for us. I am so incredibly proud of the woman you are. Please keep holding on to me.', 
+    tag:'for the darkest moments'
+  }
+];
+const grid=document.getElementById('feel-grid');
+feelCards.forEach(c=>{
+  const el=document.createElement('div');
+  el.className='feel-card';
+  el.innerHTML=`<div class="fc-emoji">${c.emoji}</div><span class="fc-when">when ${c.when}</span><div class="fc-title">${c.title}</div><div class="fc-body">${c.body}</div><span class="fc-tag">${c.tag}</span>`;
+  grid.appendChild(el);
+});
+
+/* ── HEADPHONE POPUP DISMISS ── */
+function dismissPopup(playMusic){
+  const overlay = document.getElementById('hp-overlay');
+  overlay.style.transition = 'opacity 0.5s ease';
+  overlay.style.opacity = '0';
+  setTimeout(()=>{ overlay.remove(); }, 500);
+  if(playMusic){
+    // Give a tiny delay for user gesture to register, then play
+    setTimeout(()=>{ startMusic(); }, 200);
+  }
+}
+
+/* ── MUSIC ── */
+const audioPlayer = document.getElementById('audio-player');
+let isPlaying = false;
+const waveBars = document.querySelectorAll('.wave-bar');
+
+function startMusic() {
+  audioPlayer.play();
+  isPlaying = true;
+  document.getElementById('music-btn').textContent = '⏸';
+  waveBars.forEach(b => b.classList.add('playing'));
+  document.querySelector('.music-note').textContent = 'now playing 🎵';
+}
+
+function toggleMusic() {
+  if (isPlaying) {
+    audioPlayer.pause();
+    isPlaying = false;
+    document.getElementById('music-btn').textContent = '▶';
+    waveBars.forEach(b => b.classList.remove('playing'));
+    document.querySelector('.music-note').textContent = 'tap ▶ to play 🎵';
+  } else {
+    startMusic();
+  }
+}
+
+async function toggleMusic(){
+  const btn=document.getElementById('music-btn');
+  if(!ytReady){
+    btn.textContent='…';
+    pendingPlay=true;
+    return;
+  }
+  if(isPlaying){
+    player.pauseVideo();
+    isPlaying=false;
+    btn.textContent='▶';
+    waveBars.forEach(b=>b.classList.remove('playing'));
+    document.querySelector('.music-note').textContent='tap ▶ to play 🎵';
+  } else {
+    doPlay();
+  }
+}
+</script>
+</body>
+</html>
